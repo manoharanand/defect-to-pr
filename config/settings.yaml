@@ -1,0 +1,11 @@
+mode: mock
+
+workspace_dir: ./workspace
+runs_dir: ./runs
+
+sufficiency_threshold: 70
+max_repos_per_defect: 3
+max_files_changed: 10
+
+branch_prefix: bugfix
+require_human_approval_before_pr: true

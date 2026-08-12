@@ -18,7 +18,7 @@ to a pull request.
 
 ## Tech choices
 
-- Python 3.11 for `tools/`
+- Python 3.9+ for `tools/` (system Python on the dev machine; no venv)
 - bash for `scripts/`
 - `pytest` for tests
 - `ruff` for lint
@@ -33,4 +33,5 @@ Set via `config/settings.yaml` or the `RESOLVER_MODE` env var:
 
 ## Status
 
-Scaffold only (Phase 1). No logic implemented yet.
+Phase 2 complete: config/secrets layer (`tools/config.py`, `tools/secrets.py`,
+`scripts/lib/common.sh`) implemented and tested.
