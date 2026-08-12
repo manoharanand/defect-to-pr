@@ -1,0 +1,286 @@
+[
+  {
+    "id": "connection-pool-exhaustion",
+    "title": "Database/HTTP connection pool exhaustion",
+    "category": "reliability",
+    "severity": "high",
+    "log_signatures": [
+      "(?i)timeout waiting for (idle )?connection",
+      "(?i)connection pool.*exhausted",
+      "HikariPool-\\d+ - Connection is not available, request timed out",
+      "(?i)could not get a resource from the pool"
+    ],
+    "symptoms": [
+      "latency climbs gradually then requests start timing out in bursts",
+      "errors cluster around peak traffic or after a slow downstream dependency",
+      "restarting the service temporarily clears the errors"
+    ],
+    "root_causes": [
+      "connections are checked out but never returned/closed on an exception path",
+      "pool max size is undersized relative to concurrent request volume",
+      "a slow query or slow downstream call holds a connection far longer than typical"
+    ],
+    "canonical_fix": "ensure connections are released in a finally/try-with-resources on every code path, and size the pool against measured concurrency, not guesswork",
+    "anti_patterns": [
+      "bumping pool size without finding the leak first (masks the bug, delays the outage)",
+      "adding a global catch that closes the connection but re-throws, missing other leak sites"
+    ],
+    "validation": "a test that forces the exception path and asserts the connection is returned to the pool (pool active count returns to baseline)",
+    "tags": [
+      "connection-pool",
+      "database",
+      "hikari",
+      "resource-leak",
+      "timeout"
+    ],
+    "confidence_hint": 0.8,
+    "source_file": "knowledge-base/patterns/connection-pool-exhaustion.md"
+  },
+  {
+    "id": "missing-timeout-on-downstream-call",
+    "title": "Missing timeout on a downstream network call",
+    "category": "reliability",
+    "severity": "high",
+    "log_signatures": [
+      "(?i)thread(s)? (blocked|stuck) (in|on) .*\\.(read|connect)",
+      "(?i)request queue (full|backed up)",
+      "(?i)health check timed out"
+    ],
+    "symptoms": [
+      "a single slow/hanging downstream dependency causes total request queue backup upstream, not just slower responses",
+      "thread dump shows many threads blocked in a socket read against the same host",
+      "incident resolves the moment the downstream service recovers, with no deploy"
+    ],
+    "root_causes": [
+      "an HTTP/RPC client is constructed with no read/connect timeout, so a hung downstream call blocks the calling thread indefinitely",
+      "default client timeout is effectively 'infinite' for the library in use, and nobody overrode it"
+    ],
+    "canonical_fix": "set an explicit, bounded timeout (connect and read separately) on every downstream client, sized to the dependency's real p99, and fail fast with a typed error the caller can handle instead of blocking",
+    "anti_patterns": [
+      "setting a very long timeout 'to be safe' \u2014 this delays failure without preventing the queue backup, it just makes the incident last longer",
+      "adding a timeout to only the new call site while other call sites to the same client remain unbounded"
+    ],
+    "validation": "a test using a deliberately slow/hanging stub server asserting the call fails with a timeout error within the configured bound, not indefinitely",
+    "tags": [
+      "timeout",
+      "resilience",
+      "http-client",
+      "cascading-failure"
+    ],
+    "confidence_hint": 0.8,
+    "source_file": "knowledge-base/patterns/missing-timeout-on-downstream-call.md"
+  },
+  {
+    "id": "null-dereference-on-optional-field",
+    "title": "Null dereference on an optional/nullable field",
+    "category": "correctness",
+    "severity": "high",
+    "log_signatures": [
+      "NullPointerException",
+      "Cannot invoke \".*\" because .* is null",
+      "Cannot read propert(y|ies) of (null|undefined)"
+    ],
+    "symptoms": [
+      "crash or 500 immediately after reading a field that is sometimes absent",
+      "failure only reproduces for a subset of records (the ones missing the field)",
+      "stack trace bottoms out in a getter or a chained method call"
+    ],
+    "root_causes": [
+      "a field populated by an upstream system, a partial DB migration, or an optional API response is dereferenced without a null check",
+      "an Optional/nullable type was unwrapped with .get() or non-null access instead of a guarded read"
+    ],
+    "canonical_fix": "guard the access with a null/Optional check and either supply a default, short-circuit, or raise a domain-specific error with context, instead of letting the NPE/TypeError propagate",
+    "anti_patterns": [
+      "wrapping the whole method in a blanket try/catch that swallows the NPE",
+      "adding a null check but silently continuing with wrong business behavior"
+    ],
+    "validation": "add a unit test that constructs the object with the field unset and asserts the guarded code path (default value or explicit error), not a crash",
+    "tags": [
+      "npe",
+      "null-safety",
+      "optional",
+      "java",
+      "javascript"
+    ],
+    "confidence_hint": 0.85,
+    "source_file": "knowledge-base/patterns/null-dereference-on-optional-field.md"
+  },
+  {
+    "id": "off-by-one-pagination",
+    "title": "Off-by-one error in pagination boundaries",
+    "category": "correctness",
+    "severity": "medium",
+    "log_signatures": [
+      "(?i)duplicate (key|row|record) .* page",
+      "(?i)IndexOutOfBoundsException.*page",
+      "(?i)missing (record|row)s? (on|between) page"
+    ],
+    "symptoms": [
+      "the last item of page N is the same as the first item of page N+1 (duplicates)",
+      "or: one record is silently skipped between pages (gap)",
+      "total count from paginated iteration doesn't match the known total row count"
+    ],
+    "root_causes": [
+      "offset computed as page * pageSize instead of (page - 1) * pageSize, or vice versa, mismatched with a 0- vs 1-indexed page parameter",
+      "boundary condition uses < instead of <= (or the reverse) when comparing offset to total count",
+      "limit/offset window recomputed inconsistently between the count query and the fetch query"
+    ],
+    "canonical_fix": "make the page-index convention explicit (document 0- vs 1-indexed), compute offset in exactly one place, and add a boundary test asserting the full ordered set reconstructed from all pages equals the unpaginated set with no duplicates and no gaps",
+    "anti_patterns": [
+      "papering over duplicates by de-duplicating on the client instead of fixing the offset math",
+      "fixing the boundary for one caller's page-index convention while leaving another caller passing the opposite convention"
+    ],
+    "validation": "iterate all pages against a fixture with a known record count and assert the reconstructed set has exactly that many unique, ordered records",
+    "tags": [
+      "pagination",
+      "off-by-one",
+      "offset",
+      "limit"
+    ],
+    "confidence_hint": 0.7,
+    "source_file": "knowledge-base/patterns/off-by-one-pagination.md"
+  },
+  {
+    "id": "race-on-shared-mutable-cache",
+    "title": "Race condition on a shared mutable in-process cache",
+    "category": "concurrency",
+    "severity": "high",
+    "log_signatures": [
+      "(?i)ConcurrentModificationException",
+      "(?i)stale (value|entry) (returned|served) from cache",
+      "(?i)cache (corruption|inconsistency) detected"
+    ],
+    "symptoms": [
+      "intermittent wrong data returned under concurrent load, not reproducible single-threaded",
+      "occasional ConcurrentModificationException or crash under load testing but not in dev",
+      "cached value doesn't reflect a very recent write (stale read) under contention"
+    ],
+    "root_causes": [
+      "a plain HashMap/dict used as a cache is read and written from multiple threads without synchronization",
+      "check-then-act on the cache (get, compute if absent, put) is not atomic, so two threads both compute and one write clobbers the other or duplicates work",
+      "an iterator over the cache is invalidated by a concurrent write"
+    ],
+    "canonical_fix": "use a concurrency-safe cache structure (e.g. ConcurrentHashMap with computeIfAbsent, or a proper caching library) so check-then-act is atomic, instead of a plain map plus ad hoc external locking that's easy to get wrong or forget",
+    "anti_patterns": [
+      "synchronizing only the read or only the write, not the check-then-act sequence",
+      "adding a global lock around the whole cache that serializes all access and reintroduces the throughput problem the cache existed to solve"
+    ],
+    "validation": "a concurrency test that hammers get-or-compute from many threads and asserts the computation ran exactly once per key and no exception was thrown",
+    "tags": [
+      "concurrency",
+      "race-condition",
+      "cache",
+      "thread-safety"
+    ],
+    "confidence_hint": 0.75,
+    "source_file": "knowledge-base/patterns/race-on-shared-mutable-cache.md"
+  },
+  {
+    "id": "retry-storm-without-backoff",
+    "title": "Retry storm without backoff amplifying an outage",
+    "category": "reliability",
+    "severity": "critical",
+    "log_signatures": [
+      "(?i)retry(ing)? attempt \\d+ of \\d+",
+      "(?i)circuit breaker (open|tripped)",
+      "(?i)429 Too Many Requests",
+      "(?i)request rate exceeded"
+    ],
+    "symptoms": [
+      "traffic to a dependency spikes sharply right after that dependency starts erroring, well above normal baseline",
+      "outage duration is much longer than the triggering incident, and recovery is slow/flappy even after the root dependency is healthy again",
+      "logs show tight, immediate retry loops with no growing delay between attempts"
+    ],
+    "root_causes": [
+      "a client retries on failure with a fixed, short delay (or no delay) and no cap on attempts, so a brief blip multiplies into sustained overload",
+      "retries are not jittered, so many clients retry in lockstep and re-hit the dependency at the same instant, defeating any backoff",
+      "no circuit breaker, so retries continue at full volume even once it's clear the dependency is down, rather than backing off entirely for a cooldown window"
+    ],
+    "canonical_fix": "exponential backoff with jitter, a hard cap on attempts, and a circuit breaker that stops calling entirely for a cooldown period once failure rate crosses a threshold",
+    "anti_patterns": [
+      "increasing the retry count 'to be more resilient' without adding backoff \u2014 this makes storms worse, not better",
+      "adding backoff only at the top-level caller while an inner client the caller wraps also retries independently, multiplying total attempts"
+    ],
+    "validation": "a test that simulates a failing dependency and asserts the client's attempt timestamps grow with backoff, stay under a max attempt count, and stop entirely once the circuit opens",
+    "tags": [
+      "retry",
+      "backoff",
+      "circuit-breaker",
+      "cascading-failure",
+      "resilience"
+    ],
+    "confidence_hint": 0.8,
+    "source_file": "knowledge-base/patterns/retry-storm-without-backoff.md"
+  },
+  {
+    "id": "timezone-naive-datetime-comparison",
+    "title": "Timezone-naive datetime compared against timezone-aware value",
+    "category": "correctness",
+    "severity": "medium",
+    "log_signatures": [
+      "(?i)can't compare offset-naive and offset-aware datetimes",
+      "(?i)TypeError.*datetime.*offset",
+      "(?i)off by (one|1) hour",
+      "(?i)off by (one|1) day"
+    ],
+    "symptoms": [
+      "crash with a naive/aware comparison TypeError, or worse: no crash but wrong results near midnight or a DST boundary",
+      "bug reports cluster around a specific timezone's users or around DST transition dates",
+      "values look correct in a test environment set to UTC but wrong in production with a local timezone default"
+    ],
+    "root_causes": [
+      "one code path parses a timestamp with no timezone info (naive) while another path attaches UTC or local tz (aware), and they're later compared or subtracted",
+      "a datetime is stored/compared using server-local time instead of UTC, so behavior depends on the deploy environment's TZ setting"
+    ],
+    "canonical_fix": "standardize on timezone-aware UTC datetimes everywhere internally; convert to a specific timezone only at the display/formatting boundary, never for storage or comparison",
+    "anti_patterns": [
+      "stripping timezone info to make the comparison 'work' \u2014 this fixes the crash and reintroduces the silent wrong-answer bug",
+      "fixing the comparison at one call site while the underlying naive datetime is still produced and consumed elsewhere"
+    ],
+    "validation": "a test that compares timestamps across a DST transition and across two different server TZ settings, asserting identical results in both",
+    "tags": [
+      "datetime",
+      "timezone",
+      "dst",
+      "utc"
+    ],
+    "confidence_hint": 0.7,
+    "source_file": "knowledge-base/patterns/timezone-naive-datetime-comparison.md"
+  },
+  {
+    "id": "unhandled-deserialization-error",
+    "title": "Unhandled error deserializing external payload",
+    "category": "correctness",
+    "severity": "medium",
+    "log_signatures": [
+      "(?i)JsonParseException|JsonMappingException|MismatchedInputException",
+      "(?i)Unrecognized field \".*\"",
+      "(?i)json\\.decoder\\.JSONDecodeError",
+      "(?i)unexpected token .* in JSON"
+    ],
+    "symptoms": [
+      "failure appears right after an upstream service deploy or schema change",
+      "error only on a subset of messages/requests (the ones with the new/changed shape)",
+      "raw payload is visible in the log right before the stack trace"
+    ],
+    "root_causes": [
+      "the deserializer assumes a strict schema and a producer added, removed, or renamed a field without a compatibility window",
+      "no validation/error boundary between 'received bytes' and 'typed object' \u2014 a malformed payload takes down the whole request instead of being rejected cleanly"
+    ],
+    "canonical_fix": "deserialize defensively: tolerate unknown fields, validate required fields explicitly with a clear error, and isolate the parse failure so it doesn't crash unrelated processing in the same batch/request",
+    "anti_patterns": [
+      "catching the exception and returning null downstream consumers don't check for",
+      "turning off all schema validation instead of scoping tolerance to the fields that are genuinely allowed to vary"
+    ],
+    "validation": "test deserialization against a payload with an added unknown field and a payload missing a required field; assert the former succeeds and the latter raises a specific, actionable error",
+    "tags": [
+      "deserialization",
+      "json",
+      "schema",
+      "jackson",
+      "contract"
+    ],
+    "confidence_hint": 0.75,
+    "source_file": "knowledge-base/patterns/unhandled-deserialization-error.md"
+  }
+]
