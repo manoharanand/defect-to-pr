@@ -1,0 +1,29 @@
+# Maps a Java package prefix (as seen in a stack trace frame) to the git
+# repository that owns it. repo_mapper.py does longest-prefix matching
+# against this list.
+#
+# remote_url points at the local bare fixture repos while
+# RESOLVER_MODE=mock; swap to real GitHub URLs (or leave GIT_OWNER/GIT_API_BASE
+# to derive them) for dry-run/live.
+
+repos:
+  - prefix: com.acme.payments
+    repo: payments-service
+    remote_url: fixtures/remotes/payments-service.git
+    default_branch: main
+    language: java
+    owners: [team-payments]
+
+  - prefix: com.acme.checkout.web
+    repo: checkout-web
+    remote_url: fixtures/remotes/checkout-web.git
+    default_branch: main
+    language: java
+    owners: [team-checkout]
+
+  - prefix: com.acme.common
+    repo: common-lib
+    remote_url: fixtures/remotes/common-lib.git
+    default_branch: main
+    language: java
+    owners: [team-platform]

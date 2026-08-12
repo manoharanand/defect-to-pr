@@ -1,0 +1,192 @@
+2026-08-10T09:08:00.188Z INFO  [http-nio-8080-exec-2] com.acme.payments.PaymentGatewayClient [traceId=bd9c66b3] - authorized payment orderId=ORD-48025 amount=48025.50
+2026-08-10T09:08:00.226Z INFO  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=37f8a88b] - reprocessing batch of legacy orders count=48604
+2026-08-10T09:08:00.424Z INFO  [http-nio-8080-exec-9] com.acme.payments.InventoryClient [traceId=a65ed389] - inventory check ok orderId=ORD-48616
+2026-08-10T09:08:00.510Z DEBUG [checkout-web-exec-9] com.acme.checkout.web.CartService [traceId=cf36d58b] - cart totals recomputed cartId=CART-509
+2026-08-10T09:08:00.564Z INFO  [http-nio-8080-exec-3] com.acme.payments.CheckoutController [traceId=371ecd7b] - received checkout request orderId=ORD-14
+2026-08-10T09:08:00.795Z DEBUG [checkout-web-exec-2] com.acme.checkout.web.SessionFilter [traceId=580d7b71] - session validated userId=USR-13
+2026-08-10T09:08:00.947Z DEBUG [http-nio-8080-exec-5] com.acme.common.MetricsPublisher [traceId=1ff49b78] - published metric checkout.latency.ms value=2
+2026-08-10T09:08:01.011Z INFO  [http-nio-8080-exec-2] com.acme.payments.CheckoutService [traceId=b45ed1f0] - checkout completed successfully orderId=ORD-899 total=420.99
+2026-08-10T09:08:01.123Z INFO  [http-nio-8080-exec-1] com.acme.payments.CheckoutService [traceId=47294739] - computing totals for orderId=ORD-8 itemCount=48677
+2026-08-10T09:08:01.228Z WARN  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=35a240ae] - legacy order missing promotion reference orderId=ORD-12, continuing
+2026-08-10T09:08:01.305Z INFO  [http-nio-8080-exec-5] com.acme.payments.PaymentGatewayClient [traceId=29d4beef] - authorized payment orderId=ORD-673 amount=596.50
+2026-08-10T09:08:01.403Z WARN  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=d7c524a5] - legacy order missing promotion reference orderId=ORD-274, continuing
+2026-08-10T09:08:01.520Z INFO  [http-nio-8080-exec-4] com.acme.payments.CheckoutController [traceId=448aaa9e] - received checkout request orderId=ORD-2
+2026-08-10T09:08:01.636Z INFO  [http-nio-8080-exec-4] com.acme.payments.CheckoutService [traceId=e27a984d] - computing totals for orderId=ORD-19 itemCount=7
+2026-08-10T09:08:01.842Z INFO  [http-nio-8080-exec-8] com.acme.payments.PaymentGatewayClient [traceId=95a76d79] - authorized payment orderId=ORD-48146 amount=18.50
+2026-08-10T09:08:02.050Z INFO  [http-nio-8080-exec-10] com.acme.payments.CheckoutService [traceId=0c0fd195] - checkout completed successfully orderId=ORD-48408 total=48408.99
+2026-08-10T09:08:02.163Z INFO  [http-nio-8080-exec-3] com.acme.payments.CheckoutService [traceId=61b1cd22] - computing totals for orderId=ORD-861 itemCount=48642
+2026-08-10T09:08:02.352Z DEBUG [http-nio-8080-exec-8] com.acme.common.MetricsPublisher [traceId=b88139b9] - published metric checkout.latency.ms value=48541
+2026-08-10T09:08:02.478Z INFO  [http-nio-8080-exec-11] com.acme.payments.CheckoutService [traceId=287d06ca] - computing totals for orderId=ORD-18 itemCount=11
+2026-08-10T09:08:02.622Z WARN  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=e9a1fa6f] - legacy order missing promotion reference orderId=ORD-48976, continuing
+2026-08-10T09:08:02.775Z INFO  [http-nio-8080-exec-11] com.acme.payments.CheckoutService [traceId=f4188f3f] - computing totals for orderId=ORD-48305 itemCount=48305
+2026-08-10T09:08:02.818Z INFO  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=edd96831] - reprocessing batch of legacy orders count=48613
+2026-08-10T09:08:03.075Z DEBUG [checkout-web-exec-5] com.acme.checkout.web.SessionFilter [traceId=14296c07] - session validated userId=USR-296
+2026-08-10T09:08:03.211Z INFO  [http-nio-8080-exec-12] com.acme.payments.CheckoutService [traceId=f264accc] - computing totals for orderId=ORD-828 itemCount=181
+2026-08-10T09:08:03.280Z INFO  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=edcd465e] - reprocessing batch of legacy orders count=17
+2026-08-10T09:08:03.397Z INFO  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=fec21bbe] - reprocessing batch of legacy orders count=7
+2026-08-10T09:08:03.428Z INFO  [http-nio-8080-exec-11] com.acme.payments.PaymentGatewayClient [traceId=568cc69b] - authorized payment orderId=ORD-15 amount=48382.50
+2026-08-10T09:08:03.444Z INFO  [http-nio-8080-exec-10] com.acme.payments.CheckoutController [traceId=122c9a56] - received checkout request orderId=ORD-48567
+2026-08-10T09:08:03.679Z DEBUG [checkout-web-exec-11] com.acme.checkout.web.CartService [traceId=5496f63c] - cart totals recomputed cartId=CART-48060
+2026-08-10T09:08:03.879Z INFO  [http-nio-8080-exec-9] com.acme.payments.CheckoutService [traceId=ef7ddc76] - computing totals for orderId=ORD-9 itemCount=48243
+2026-08-10T09:08:04.100Z DEBUG [http-nio-8080-exec-10] com.acme.common.MetricsPublisher [traceId=683514f2] - published metric checkout.latency.ms value=8
+2026-08-10T09:08:04.220Z INFO  [http-nio-8080-exec-2] com.acme.payments.InventoryClient [traceId=778eedb3] - inventory check ok orderId=ORD-14
+2026-08-10T09:08:04.421Z DEBUG [checkout-web-exec-1] com.acme.checkout.web.CartService [traceId=56dc8907] - cart totals recomputed cartId=CART-4
+2026-08-10T09:08:04.507Z INFO  [http-nio-8080-exec-4] com.acme.payments.CheckoutService [traceId=766ecb15] - computing totals for orderId=ORD-7 itemCount=48196
+2026-08-10T09:08:04.688Z INFO  [http-nio-8080-exec-2] com.acme.payments.InventoryClient [traceId=ffd0f9d5] - inventory check ok orderId=ORD-48453
+2026-08-10T09:08:04.745Z INFO  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=680ac07a] - reprocessing batch of legacy orders count=48992
+2026-08-10T09:08:04.857Z WARN  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=008d4127] - legacy order missing promotion reference orderId=ORD-48218, continuing
+2026-08-10T09:08:04.996Z INFO  [http-nio-8080-exec-5] com.acme.payments.CheckoutService [traceId=27a0c3d7] - checkout completed successfully orderId=ORD-15 total=727.99
+2026-08-10T09:08:05.149Z INFO  [http-nio-8080-exec-5] com.acme.payments.InventoryClient [traceId=0f9aea4b] - inventory check ok orderId=ORD-643
+2026-08-10T09:08:05.292Z DEBUG [checkout-web-exec-6] com.acme.checkout.web.CartService [traceId=eb5cf467] - cart totals recomputed cartId=CART-2
+2026-08-10T09:08:05.324Z INFO  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=98543881] - reprocessing batch of legacy orders count=48058
+2026-08-10T09:08:05.491Z INFO  [http-nio-8080-exec-11] com.acme.payments.CheckoutService [traceId=0a2c827e] - computing totals for orderId=ORD-48882 itemCount=302
+2026-08-10T09:08:05.586Z DEBUG [http-nio-8080-exec-2] com.acme.common.MetricsPublisher [traceId=ef48e8d5] - published metric checkout.latency.ms value=628
+2026-08-10T09:08:05.702Z INFO  [checkout-web-exec-4] com.acme.checkout.web.CheckoutProxyController [traceId=21813d25] - proxying checkout request to payments-service orderId=ORD-11
+2026-08-10T09:08:05.861Z INFO  [http-nio-8080-exec-11] com.acme.payments.PaymentGatewayClient [traceId=ff002d4d] - authorized payment orderId=ORD-48307 amount=519.50
+2026-08-10T09:08:06.101Z INFO  [http-nio-8080-exec-2] com.acme.payments.CheckoutService [traceId=3e896c64] - computing totals for orderId=ORD-7 itemCount=48550
+2026-08-10T09:08:06.193Z DEBUG [checkout-web-exec-5] com.acme.checkout.web.SessionFilter [traceId=9c96e9ec] - session validated userId=USR-606
+2026-08-10T09:08:06.237Z INFO  [http-nio-8080-exec-9] com.acme.payments.PaymentGatewayClient [traceId=e3c43657] - authorized payment orderId=ORD-356 amount=4.50
+2026-08-10T09:08:06.339Z INFO  [http-nio-8080-exec-12] com.acme.payments.CheckoutService [traceId=341ef40b] - computing totals for orderId=ORD-5 itemCount=265
+2026-08-10T09:08:06.516Z INFO  [http-nio-8080-exec-11] com.acme.payments.PaymentGatewayClient [traceId=6c6f7633] - authorized payment orderId=ORD-9 amount=48873.50
+2026-08-10T09:08:06.694Z INFO  [checkout-web-exec-1] com.acme.checkout.web.CheckoutProxyController [traceId=fad409e2] - proxying checkout request to payments-service orderId=ORD-48003
+2026-08-10T09:08:06.818Z INFO  [checkout-web-exec-3] com.acme.checkout.web.CheckoutProxyController [traceId=8f9797b0] - proxying checkout request to payments-service orderId=ORD-614
+2026-08-10T09:08:07.046Z INFO  [http-nio-8080-exec-2] com.acme.payments.CheckoutController [traceId=5e84f058] - received checkout request orderId=ORD-48077
+2026-08-10T09:08:07.139Z DEBUG [http-nio-8080-exec-9] com.acme.common.MetricsPublisher [traceId=5d59cd2a] - published metric checkout.latency.ms value=48151
+2026-08-10T09:08:07.244Z INFO  [http-nio-8080-exec-6] com.acme.payments.CheckoutController [traceId=c7b5b2bc] - received checkout request orderId=ORD-48215
+2026-08-10T09:08:07.402Z INFO  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=e256a6dc] - starting nightly reconciliation for legacy orders batch=2026-08-10-A count=143
+2026-08-10T09:08:07.640Z WARN  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=6808593f] - orderId=ORD-40217 has no promotion record, expected for pre-2026-06 orders
+2026-08-10T09:08:07.880Z DEBUG [http-nio-8080-exec-12] com.acme.common.MetricsPublisher [traceId=698c206f] - published metric checkout.latency.ms value=48158
+2026-08-10T09:08:08.100Z INFO  [http-nio-8080-exec-3] com.acme.payments.CheckoutController [traceId=ab7f089a] - received checkout request orderId=ORD-11
+2026-08-10T09:08:08.142Z DEBUG [checkout-web-exec-4] com.acme.checkout.web.CartService [traceId=61ee411a] - cart totals recomputed cartId=CART-856
+2026-08-10T09:08:08.246Z INFO  [http-nio-8080-exec-8] com.acme.payments.CheckoutController [traceId=4e20fd1a] - received checkout request orderId=ORD-7
+2026-08-10T09:08:08.332Z INFO  [http-nio-8080-exec-4] com.acme.payments.InventoryClient [traceId=dd463c09] - inventory check ok orderId=ORD-7
+2026-08-10T09:08:08.376Z INFO  [http-nio-8080-exec-5] com.acme.payments.CheckoutService [traceId=e08596db] - computing totals for orderId=ORD-459 itemCount=48359
+2026-08-10T09:08:08.457Z INFO  [http-nio-8080-exec-7] com.acme.payments.CheckoutController [traceId=f86c2ca2] - received checkout request orderId=ORD-40217
+2026-08-10T09:08:08.517Z INFO  [http-nio-8080-exec-7] com.acme.checkout.web.CheckoutProxyController [traceId=f86c2ca2] - proxying checkout request to payments-service orderId=ORD-40217
+2026-08-10T09:08:08.680Z DEBUG [http-nio-8080-exec-7] com.acme.payments.CheckoutService [traceId=f86c2ca2] - loaded order orderId=ORD-40217 createdAt=2026-05-14T11:02:00Z
+2026-08-10T09:08:08.762Z DEBUG [http-nio-8080-exec-7] com.acme.payments.CheckoutService [traceId=f86c2ca2] - applying discount for orderId=ORD-40217
+2026-08-10T09:08:08.786Z ERROR [http-nio-8080-exec-7] com.acme.payments.CheckoutService [traceId=f86c2ca2] - applyDiscount failed for orderId=ORD-40217
+java.lang.NullPointerException: Cannot invoke "com.acme.payments.model.Promotion.getDiscountAmount()" because the return value of "com.acme.payments.model.Order.getPromotion()" is null
+	at com.acme.payments.CheckoutService.applyDiscount(CheckoutService.java:142)
+	at com.acme.payments.CheckoutService.checkout(CheckoutService.java:96)
+	at com.acme.payments.CheckoutController.checkout(CheckoutController.java:58)
+	at com.acme.payments.CheckoutController$$FastClassBySpringCGLIB$$3e8a12f4.invoke(<generated>)
+	at org.springframework.cglib.proxy.MethodProxy.invoke(MethodProxy.java:218)
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:205)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:894)
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1006)
+	at org.springframework.web.servlet.FrameworkServlet.doPost(FrameworkServlet.java:909)
+	at javax.servlet.http.HttpServlet.service(HttpServlet.java:660)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+2026-08-10T09:08:08.828Z ERROR [http-nio-8080-exec-7] com.acme.payments.CheckoutController [traceId=f86c2ca2] - returning 500 to client for orderId=ORD-40217
+2026-08-10T09:08:08.995Z WARN  [http-nio-8080-exec-7] com.acme.checkout.web.CheckoutProxyController [traceId=f86c2ca2] - payments-service returned 500 for orderId=ORD-40217, surfacing to client
+2026-08-10T09:08:09.240Z INFO  [http-nio-8080-exec-6] com.acme.payments.CheckoutService [traceId=939b462d] - checkout completed successfully orderId=ORD-496 total=17.99
+2026-08-10T09:08:09.491Z INFO  [http-nio-8080-exec-5] com.acme.payments.InventoryClient [traceId=ce777f00] - inventory check ok orderId=ORD-51
+2026-08-10T09:08:09.523Z INFO  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=f2e9702d] - reprocessing batch of legacy orders count=7
+2026-08-10T09:08:09.708Z INFO  [http-nio-8080-exec-6] com.acme.payments.PaymentGatewayClient [traceId=688c7015] - authorized payment orderId=ORD-48638 amount=10.50
+2026-08-10T09:08:09.772Z DEBUG [checkout-web-exec-7] com.acme.checkout.web.SessionFilter [traceId=6ba25efe] - session validated userId=USR-48713
+2026-08-10T09:08:10.000Z INFO  [http-nio-8080-exec-7] com.acme.payments.PaymentGatewayClient [traceId=001a9a8b] - authorized payment orderId=ORD-680 amount=465.50
+2026-08-10T09:08:10.170Z INFO  [checkout-web-exec-5] com.acme.checkout.web.CheckoutProxyController [traceId=a79ac9aa] - proxying checkout request to payments-service orderId=ORD-854
+2026-08-10T09:08:10.315Z DEBUG [checkout-web-exec-8] com.acme.checkout.web.SessionFilter [traceId=7922bac2] - session validated userId=USR-48452
+2026-08-10T09:08:10.499Z DEBUG [checkout-web-exec-3] com.acme.checkout.web.CartService [traceId=a2086977] - cart totals recomputed cartId=CART-340
+2026-08-10T09:08:10.571Z DEBUG [http-nio-8080-exec-6] com.acme.common.MetricsPublisher [traceId=ce7ae7f6] - published metric checkout.latency.ms value=8
+2026-08-10T09:08:10.742Z INFO  [http-nio-8080-exec-3] com.acme.payments.InventoryClient [traceId=d98868dd] - inventory check ok orderId=ORD-2
+2026-08-10T09:08:10.819Z INFO  [http-nio-8080-exec-8] com.acme.payments.CheckoutService [traceId=25c73c44] - computing totals for orderId=ORD-249 itemCount=13
+2026-08-10T09:08:10.966Z INFO  [http-nio-8080-exec-12] com.acme.payments.PaymentGatewayClient [traceId=76ecbdd6] - authorized payment orderId=ORD-4 amount=230.50
+2026-08-10T09:08:11.186Z INFO  [http-nio-8080-exec-9] com.acme.payments.CheckoutController [traceId=76f2dbfe] - received checkout request orderId=ORD-48255
+2026-08-10T09:08:11.429Z INFO  [http-nio-8080-exec-9] com.acme.payments.PaymentGatewayClient [traceId=81392443] - authorized payment orderId=ORD-20 amount=884.50
+2026-08-10T09:08:11.659Z INFO  [http-nio-8080-exec-9] com.acme.payments.CheckoutService [traceId=a33dc7af] - checkout completed successfully orderId=ORD-6 total=48456.99
+2026-08-10T09:08:11.693Z INFO  [checkout-web-exec-9] com.acme.checkout.web.CheckoutProxyController [traceId=b6aae05b] - proxying checkout request to payments-service orderId=ORD-8
+2026-08-10T09:08:11.728Z INFO  [checkout-web-exec-4] com.acme.checkout.web.CheckoutProxyController [traceId=236c7b87] - proxying checkout request to payments-service orderId=ORD-377
+2026-08-10T09:08:11.920Z DEBUG [http-nio-8080-exec-4] com.acme.common.RetryUtils [traceId=271e3ee2] - invoking downstream call attempt=1 target=inventory-service
+2026-08-10T09:08:12.073Z DEBUG [checkout-web-exec-4] com.acme.checkout.web.CartService [traceId=7746d0ba] - cart totals recomputed cartId=CART-14
+2026-08-10T09:08:12.185Z INFO  [http-nio-8080-exec-1] com.acme.payments.CheckoutService [traceId=7a1b5806] - checkout completed successfully orderId=ORD-448 total=833.99
+2026-08-10T09:08:12.391Z INFO  [http-nio-8080-exec-6] com.acme.payments.CheckoutController [traceId=bc10fa52] - received checkout request orderId=ORD-479
+2026-08-10T09:08:12.475Z INFO  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=6f92f25e] - reprocessing batch of legacy orders count=48919
+2026-08-10T09:08:12.694Z WARN  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=67814c1f] - legacy order missing promotion reference orderId=ORD-734, continuing
+2026-08-10T09:08:12.845Z DEBUG [checkout-web-exec-3] com.acme.checkout.web.CartService [traceId=06e745f9] - cart totals recomputed cartId=CART-180
+2026-08-10T09:08:12.906Z INFO  [http-nio-8080-exec-10] com.acme.payments.CheckoutService [traceId=0cdf742b] - checkout completed successfully orderId=ORD-135 total=14.99
+2026-08-10T09:08:13.007Z INFO  [checkout-web-exec-7] com.acme.checkout.web.CheckoutProxyController [traceId=c2dff335] - proxying checkout request to payments-service orderId=ORD-7
+2026-08-10T09:08:13.160Z INFO  [http-nio-8080-exec-5] com.acme.payments.CheckoutService [traceId=0d557b61] - checkout completed successfully orderId=ORD-48770 total=69.99
+2026-08-10T09:08:13.185Z DEBUG [checkout-web-exec-4] com.acme.checkout.web.SessionFilter [traceId=c1156d6d] - session validated userId=USR-849
+2026-08-10T09:08:13.261Z INFO  [http-nio-8080-exec-4] com.acme.payments.CheckoutController [traceId=20500494] - received checkout request orderId=ORD-48204
+2026-08-10T09:08:13.455Z WARN  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=41992fdf] - legacy order missing promotion reference orderId=ORD-19, continuing
+2026-08-10T09:08:13.499Z DEBUG [checkout-web-exec-3] com.acme.checkout.web.SessionFilter [traceId=c71d5e60] - session validated userId=USR-815
+2026-08-10T09:08:13.662Z DEBUG [http-nio-8080-exec-5] com.acme.common.RetryUtils [traceId=0692dc63] - invoking downstream call attempt=1 target=inventory-service
+2026-08-10T09:08:13.727Z INFO  [checkout-web-exec-10] com.acme.checkout.web.CheckoutProxyController [traceId=13748146] - proxying checkout request to payments-service orderId=ORD-456
+2026-08-10T09:08:13.939Z DEBUG [http-nio-8080-exec-12] com.acme.common.MetricsPublisher [traceId=4d3485c5] - published metric checkout.latency.ms value=154
+2026-08-10T09:08:14.063Z INFO  [http-nio-8080-exec-10] com.acme.payments.PaymentGatewayClient [traceId=a9597663] - authorized payment orderId=ORD-865 amount=405.50
+2026-08-10T09:08:14.288Z DEBUG [checkout-web-exec-2] com.acme.checkout.web.SessionFilter [traceId=7d7ddbed] - session validated userId=USR-11
+2026-08-10T09:08:14.490Z INFO  [http-nio-8080-exec-7] com.acme.payments.CheckoutService [traceId=859131d2] - computing totals for orderId=ORD-12 itemCount=48983
+2026-08-10T09:08:14.656Z INFO  [http-nio-8080-exec-5] com.acme.payments.PaymentGatewayClient [traceId=44b591f7] - authorized payment orderId=ORD-18 amount=496.50
+2026-08-10T09:08:14.733Z DEBUG [checkout-web-exec-4] com.acme.checkout.web.SessionFilter [traceId=c01f36bf] - session validated userId=USR-3
+2026-08-10T09:08:14.874Z WARN  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=d9d80b8d] - legacy order missing promotion reference orderId=ORD-48624, continuing
+2026-08-10T09:08:14.976Z DEBUG [checkout-web-exec-3] com.acme.checkout.web.SessionFilter [traceId=4797b2c9] - session validated userId=USR-7
+2026-08-10T09:08:15.123Z DEBUG [http-nio-8080-exec-12] com.acme.common.MetricsPublisher [traceId=f2b43abf] - published metric checkout.latency.ms value=48901
+2026-08-10T09:08:15.332Z INFO  [http-nio-8080-exec-2] com.acme.payments.InventoryClient [traceId=3d85de89] - inventory check ok orderId=ORD-550
+2026-08-10T09:08:15.370Z DEBUG [checkout-web-exec-8] com.acme.checkout.web.CartService [traceId=4b5305e5] - cart totals recomputed cartId=CART-48661
+2026-08-10T09:08:15.533Z INFO  [http-nio-8080-exec-7] com.acme.payments.InventoryClient [traceId=5e781fd7] - inventory check ok orderId=ORD-363
+2026-08-10T09:08:15.688Z WARN  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=54aebd1b] - legacy order missing promotion reference orderId=ORD-485, continuing
+2026-08-10T09:08:15.762Z DEBUG [checkout-web-exec-12] com.acme.checkout.web.SessionFilter [traceId=1ee34dc4] - session validated userId=USR-9
+2026-08-10T09:08:16.020Z DEBUG [checkout-web-exec-4] com.acme.checkout.web.CartService [traceId=c31edbbc] - cart totals recomputed cartId=CART-810
+2026-08-10T09:08:16.105Z DEBUG [checkout-web-exec-3] com.acme.checkout.web.CartService [traceId=b97e6703] - cart totals recomputed cartId=CART-7
+2026-08-10T09:08:16.314Z ERROR [http-nio-8080-exec-3] com.acme.payments.CheckoutService [traceId=96ef2ad6] - applyDiscount failed for orderId=ORD-40233
+java.lang.NullPointerException: Cannot invoke "com.acme.payments.model.Promotion.getDiscountAmount()" because the return value of "com.acme.payments.model.Order.getPromotion()" is null
+	at com.acme.payments.CheckoutService.applyDiscount(CheckoutService.java:142)
+	at com.acme.payments.CheckoutService.checkout(CheckoutService.java:96)
+	at com.acme.payments.CheckoutController.checkout(CheckoutController.java:58)
+	at org.springframework.web.servlet.FrameworkServlet.doPost(FrameworkServlet.java:909)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+2026-08-10T09:08:16.387Z INFO  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=5c62b3a2] - reprocessing batch of legacy orders count=4
+2026-08-10T09:08:16.583Z DEBUG [http-nio-8080-exec-5] com.acme.common.RetryUtils [traceId=88bd13d1] - invoking downstream call attempt=1 target=inventory-service
+2026-08-10T09:08:16.611Z DEBUG [http-nio-8080-exec-5] com.acme.common.RetryUtils [traceId=8da8eee4] - invoking downstream call attempt=1 target=inventory-service
+2026-08-10T09:08:16.652Z INFO  [checkout-web-exec-12] com.acme.checkout.web.CheckoutProxyController [traceId=df6a8f93] - proxying checkout request to payments-service orderId=ORD-5
+2026-08-10T09:08:16.754Z INFO  [http-nio-8080-exec-10] com.acme.payments.CheckoutController [traceId=2f32751e] - received checkout request orderId=ORD-16
+2026-08-10T09:08:16.871Z INFO  [http-nio-8080-exec-5] com.acme.payments.CheckoutController [traceId=7de31a51] - received checkout request orderId=ORD-48963
+2026-08-10T09:08:16.949Z INFO  [http-nio-8080-exec-10] com.acme.payments.CheckoutService [traceId=1e52d770] - computing totals for orderId=ORD-48644 itemCount=48644
+2026-08-10T09:08:17.021Z INFO  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=c693da11] - reprocessing batch of legacy orders count=859
+2026-08-10T09:08:17.133Z ERROR [http-nio-8080-exec-3] com.acme.payments.CheckoutService [traceId=85c7504b] - applyDiscount failed for orderId=ORD-40251
+java.lang.NullPointerException: Cannot invoke "com.acme.payments.model.Promotion.getDiscountAmount()" because the return value of "com.acme.payments.model.Order.getPromotion()" is null
+	at com.acme.payments.CheckoutService.applyDiscount(CheckoutService.java:142)
+	at com.acme.payments.CheckoutService.checkout(CheckoutService.java:96)
+	at com.acme.payments.CheckoutController.checkout(CheckoutController.java:58)
+	at org.springframework.web.servlet.FrameworkServlet.doPost(FrameworkServlet.java:909)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+2026-08-10T09:08:17.293Z WARN  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=9efba58b] - legacy order missing promotion reference orderId=ORD-19, continuing
+2026-08-10T09:08:17.468Z INFO  [http-nio-8080-exec-10] com.acme.payments.CheckoutController [traceId=3605bf54] - received checkout request orderId=ORD-48983
+2026-08-10T09:08:17.624Z INFO  [checkout-web-exec-11] com.acme.checkout.web.CheckoutProxyController [traceId=1337739e] - proxying checkout request to payments-service orderId=ORD-48083
+2026-08-10T09:08:17.754Z DEBUG [http-nio-8080-exec-1] com.acme.common.RetryUtils [traceId=b07aa066] - invoking downstream call attempt=1 target=inventory-service
+2026-08-10T09:08:17.949Z DEBUG [http-nio-8080-exec-8] com.acme.common.MetricsPublisher [traceId=48603b32] - published metric checkout.latency.ms value=2
+2026-08-10T09:08:18.114Z DEBUG [checkout-web-exec-8] com.acme.checkout.web.CartService [traceId=a9434aa0] - cart totals recomputed cartId=CART-320
+2026-08-10T09:08:18.167Z INFO  [http-nio-8080-exec-7] com.acme.payments.InventoryClient [traceId=e88da719] - inventory check ok orderId=ORD-280
+2026-08-10T09:08:18.334Z INFO  [checkout-web-exec-3] com.acme.checkout.web.CheckoutProxyController [traceId=bfbbb17f] - proxying checkout request to payments-service orderId=ORD-2
+2026-08-10T09:08:18.426Z DEBUG [http-nio-8080-exec-5] com.acme.common.MetricsPublisher [traceId=b321bf21] - published metric checkout.latency.ms value=529
+2026-08-10T09:08:18.668Z INFO  [http-nio-8080-exec-5] com.acme.payments.CheckoutService [traceId=6e996e3e] - checkout completed successfully orderId=ORD-18 total=48512.99
+2026-08-10T09:08:18.741Z DEBUG [checkout-web-exec-6] com.acme.checkout.web.CartService [traceId=f63fce41] - cart totals recomputed cartId=CART-48618
+2026-08-10T09:08:18.951Z INFO  [http-nio-8080-exec-10] com.acme.payments.PaymentGatewayClient [traceId=c19ad58c] - authorized payment orderId=ORD-833 amount=48601.50
+2026-08-10T09:08:19.132Z DEBUG [http-nio-8080-exec-8] com.acme.common.RetryUtils [traceId=7135f221] - invoking downstream call attempt=1 target=inventory-service
+2026-08-10T09:08:19.170Z INFO  [checkout-web-exec-3] com.acme.checkout.web.CheckoutProxyController [traceId=785299f4] - proxying checkout request to payments-service orderId=ORD-14
+2026-08-10T09:08:19.404Z DEBUG [checkout-web-exec-7] com.acme.checkout.web.SessionFilter [traceId=292bd156] - session validated userId=USR-48341
+2026-08-10T09:08:19.660Z DEBUG [checkout-web-exec-7] com.acme.checkout.web.SessionFilter [traceId=668409e3] - session validated userId=USR-345
+2026-08-10T09:08:19.757Z INFO  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=1dad09b2] - reprocessing batch of legacy orders count=3
+2026-08-10T09:08:19.820Z INFO  [http-nio-8080-exec-9] com.acme.payments.CheckoutService [traceId=84b871bb] - checkout completed successfully orderId=ORD-723 total=48844.99
+2026-08-10T09:08:20.029Z DEBUG [checkout-web-exec-10] com.acme.checkout.web.SessionFilter [traceId=0d366dfc] - session validated userId=USR-16
+2026-08-10T09:08:20.269Z INFO  [http-nio-8080-exec-5] com.acme.payments.InventoryClient [traceId=b2c08394] - inventory check ok orderId=ORD-5
+2026-08-10T09:08:20.465Z WARN  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=288b78b5] - legacy order missing promotion reference orderId=ORD-48029, continuing
+2026-08-10T09:08:20.537Z INFO  [checkout-web-exec-9] com.acme.checkout.web.CheckoutProxyController [traceId=fe049059] - proxying checkout request to payments-service orderId=ORD-48014
+2026-08-10T09:08:20.682Z INFO  [http-nio-8080-exec-8] com.acme.payments.CheckoutService [traceId=b495db4e] - computing totals for orderId=ORD-48969 itemCount=16
+2026-08-10T09:08:20.813Z INFO  [checkout-web-exec-7] com.acme.checkout.web.CheckoutProxyController [traceId=8d1fb540] - proxying checkout request to payments-service orderId=ORD-48854
+2026-08-10T09:08:21.063Z DEBUG [http-nio-8080-exec-7] com.acme.common.RetryUtils [traceId=9970cf60] - invoking downstream call attempt=1 target=inventory-service
+2026-08-10T09:08:21.275Z INFO  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=ca3dd859] - reprocessing batch of legacy orders count=5
+2026-08-10T09:08:21.504Z INFO  [http-nio-8080-exec-6] com.acme.payments.CheckoutService [traceId=96418ced] - checkout completed successfully orderId=ORD-48956 total=10.99
+2026-08-10T09:08:21.642Z DEBUG [http-nio-8080-exec-11] com.acme.common.MetricsPublisher [traceId=585a0afa] - published metric checkout.latency.ms value=507
+2026-08-10T09:08:21.895Z DEBUG [checkout-web-exec-9] com.acme.checkout.web.SessionFilter [traceId=5260001e] - session validated userId=USR-18
+2026-08-10T09:08:22.129Z INFO  [http-nio-8080-exec-12] com.acme.payments.InventoryClient [traceId=c68a152f] - inventory check ok orderId=ORD-48244
+2026-08-10T09:08:22.182Z INFO  [http-nio-8080-exec-1] com.acme.payments.CheckoutService [traceId=7ecddbaf] - checkout completed successfully orderId=ORD-16 total=729.99
+2026-08-10T09:08:22.420Z INFO  [http-nio-8080-exec-3] com.acme.payments.CheckoutController [traceId=d85480f0] - received checkout request orderId=ORD-48514
+2026-08-10T09:08:22.471Z WARN  [scheduler-1] com.acme.payments.ReconciliationJob [traceId=68f45bce] - legacy order missing promotion reference orderId=ORD-65, continuing
+2026-08-10T09:08:22.587Z INFO  [http-nio-8080-exec-3] com.acme.payments.PaymentGatewayClient [traceId=a65bb1f2] - authorized payment orderId=ORD-16 amount=688.50
+2026-08-10T09:08:22.760Z INFO  [http-nio-8080-exec-6] com.acme.payments.CheckoutService [traceId=118405ad] - computing totals for orderId=ORD-18 itemCount=48872
+2026-08-10T09:08:22.798Z INFO  [http-nio-8080-exec-11] com.acme.payments.InventoryClient [traceId=6f18c108] - inventory check ok orderId=ORD-282
+2026-08-10T09:08:22.896Z INFO  [http-nio-8080-exec-11] com.acme.payments.CheckoutService [traceId=cbd00ef2] - computing totals for orderId=ORD-48720 itemCount=48720
+2026-08-10T09:08:22.973Z INFO  [http-nio-8080-exec-5] com.acme.payments.CheckoutController [traceId=87fa841a] - received checkout request orderId=ORD-48367

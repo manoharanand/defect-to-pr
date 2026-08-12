@@ -1,0 +1,49 @@
+{
+  "key": "DEF-1234",
+  "fields": {
+    "summary": "NullPointerException in CheckoutService.applyDiscount for orders placed before promotions launched",
+    "description": "h3. Summary\nCheckout throws a 500 for a subset of orders during discount calculation.\n\nh3. Steps to reproduce\n1. Load an order created before 2026-06-01 (pre-dates the promotions feature) into the checkout flow.\n2. Add any item to the cart and proceed to checkout.\n3. Submit the checkout request.\n\nh3. Expected behavior\nOrders with no associated promotion should check out normally with zero discount applied.\n\nh3. Actual behavior\nRequest fails with HTTP 500. Server logs show a NullPointerException thrown from CheckoutService.applyDiscount while reading the order's promotion.\n\nh3. Additional context\nFirst observed 2026-08-10 around 09:12 UTC in production (us-east-1). Correlates with a batch of legacy orders being reprocessed by the nightly reconciliation job. See attached log excerpt.",
+    "priority": { "name": "High" },
+    "components": [
+      { "name": "payments-service" }
+    ],
+    "versions": [
+      { "name": "2026.07.2" }
+    ],
+    "environment": "production, us-east-1, k8s cluster checkout-prod, payments-service v2026.07.2",
+    "labels": ["checkout", "npe", "regression"],
+    "created": "2026-08-10T09:15:42.000+0000",
+    "updated": "2026-08-10T10:03:11.000+0000",
+    "reporter": {
+      "displayName": "Priya Natarajan",
+      "emailAddress": "priya.natarajan@acme.example"
+    },
+    "assignee": {
+      "displayName": "Sam Okafor",
+      "emailAddress": "sam.okafor@acme.example"
+    },
+    "comment": {
+      "comments": [
+        {
+          "author": { "displayName": "Priya Natarajan" },
+          "created": "2026-08-10T09:20:05.000+0000",
+          "body": "Seeing a spike of 500s on /checkout since ~09:12 UTC. Support has escalated 6 tickets so far, all pre-2026 orders."
+        },
+        {
+          "author": { "displayName": "Sam Okafor" },
+          "created": "2026-08-10T09:41:30.000+0000",
+          "body": "Confirmed in the logs -- NPE in CheckoutService.applyDiscount. Looks like order.getPromotion() returns null for orders that predate the promotions launch. Attaching the relevant log slice."
+        }
+      ]
+    },
+    "attachment": [
+      {
+        "filename": "app-2026-08-10.log",
+        "path": "fixtures/logs/app-2026-08-10.log",
+        "mimeType": "text/plain",
+        "created": "2026-08-10T09:45:00.000+0000",
+        "author": { "displayName": "Sam Okafor" }
+      }
+    ]
+  }
+}

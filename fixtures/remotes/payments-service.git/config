@@ -1,0 +1,8 @@
+[core]
+	repositoryformatversion = 0
+	filemode = true
+	bare = true
+	ignorecase = true
+	precomposeunicode = true
+[remote "origin"]
+	url = /var/folders/4g/nkrfw6hd35j9m0ffp52kbgjw0000gn/T/tmp.DEF2by02m6
