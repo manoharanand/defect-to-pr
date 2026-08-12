@@ -59,6 +59,18 @@ audit() {
   printf '%s\t%s\t%s\n' "$ts" "$event" "$safe_detail" >> "${run_dir}/audit.log"
 }
 
+# --- path safety -----------------------------------------------------------
+
+# validate_safe_name NAME LABEL — dies if NAME could escape a path join
+# (e.g. contains '/', '..', or other unsafe characters). Use before any
+# --repo/--defect value is interpolated into a filesystem path.
+validate_safe_name() {
+  local name="$1" label="$2"
+  if [[ -z "$name" ]] || [[ ! "$name" =~ ^[A-Za-z0-9_.-]+$ ]] || [[ "$name" == *".."* ]]; then
+    die "${label} contains unsafe or empty value: '${name}' (allowed: letters, digits, '.', '_', '-')"
+  fi
+}
+
 # --- mode-aware execution ---------------------------------------------------
 
 # run_or_dry CMD... — executes CMD only when RESOLVER_MODE=live; otherwise
