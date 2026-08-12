@@ -1,0 +1,119 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://defect-resolver.local/schemas/remediation.json",
+  "title": "Remediation Plan",
+  "description": "Schema for runs/<DEFECT-ID>/remediation.json, produced in Stage 6 of the defect-resolver pipeline.",
+  "type": "object",
+  "required": ["defect_id", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "defect_id": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*-[0-9]+$",
+      "description": "e.g. DEF-1234"
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/remediation_item" }
+    }
+  },
+  "definitions": {
+    "remediation_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item_id",
+        "title",
+        "repo",
+        "file_path",
+        "symbol",
+        "change_type",
+        "rationale",
+        "evidence",
+        "proposed_change",
+        "confidence",
+        "risk"
+      ],
+      "properties": {
+        "item_id": {
+          "type": "string",
+          "description": "Unique within this remediation plan, e.g. 'item-1'."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "repo": {
+          "type": "string",
+          "description": "Repo name as it appears in config/repo-registry.yaml, e.g. 'payments-service'."
+        },
+        "file_path": {
+          "type": "string",
+          "description": "Path within the repo, e.g. 'src/main/java/com/acme/payments/CheckoutService.java'."
+        },
+        "symbol": {
+          "type": "string",
+          "description": "The function/method/class being changed, e.g. 'CheckoutService.applyDiscount'."
+        },
+        "change_type": {
+          "type": "string",
+          "enum": ["fix", "guard", "test", "config", "revert"]
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why this change addresses the root cause -- not what the code does."
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Every remediation item must cite at least one concrete evidence pointer.",
+          "items": { "$ref": "#/definitions/evidence_pointer" }
+        },
+        "proposed_change": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A concrete description or sketch of the diff, not a vague intention."
+        },
+        "test_to_add": {
+          "type": "string",
+          "description": "Description of the regression test that fails before this change and passes after. Omit only for change_type='test' items themselves."
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "risk": {
+          "type": "string",
+          "enum": ["low", "medium", "high"]
+        },
+        "depends_on": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "item_id values of other items in this plan that must land first."
+        }
+      }
+    },
+    "evidence_pointer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "value"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["log_line", "ticket_field", "kb_pattern_id"]
+        },
+        "value": {
+          "type": ["string", "integer"],
+          "description": "log_line -> line number in the source log file; ticket_field -> field name (e.g. 'description', 'comments[1]'); kb_pattern_id -> a knowledge-base/patterns/*.md id."
+        },
+        "detail": {
+          "type": "string",
+          "description": "Optional free-text quote or context for the pointer."
+        }
+      }
+    }
+  }
+}
