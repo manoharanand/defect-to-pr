@@ -45,18 +45,24 @@ redact() {
 
 # --- audit trail -----------------------------------------------------------
 
-# audit DEFECT_ID EVENT DETAIL — appends a redacted, timestamped line to
-# runs/<DEFECT_ID>/audit.log. Creates the run directory if needed.
+# audit DEFECT_ID EVENT DETAIL — appends a redacted, structured JSON line to
+# runs/<DEFECT_ID>/audit.log. Creates the run directory if needed. JSON
+# encoding (quoting/escaping) is delegated to python rather than hand-rolled
+# in bash, since detail strings can contain arbitrary text.
 audit() {
   local defect_id="$1" event="$2" detail="${3:-}"
   local runs_dir="${RUNS_DIR:-./runs}"
   local run_dir="${runs_dir}/${defect_id}"
   mkdir -p "$run_dir"
-  local ts
-  ts="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
   local safe_detail
   safe_detail="$(redact "$detail")"
-  printf '%s\t%s\t%s\n' "$ts" "$event" "$safe_detail" >> "${run_dir}/audit.log"
+  python3 -c '
+import json, sys
+from datetime import datetime, timezone
+event, detail = sys.argv[1], sys.argv[2]
+ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+print(json.dumps({"timestamp": ts, "event": event, "detail": detail}))
+' "$event" "$safe_detail" >> "${run_dir}/audit.log"
 }
 
 # --- path safety -----------------------------------------------------------

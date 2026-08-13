@@ -9,3 +9,15 @@ max_files_changed: 10
 
 branch_prefix: bugfix
 require_human_approval_before_pr: true
+
+# Paths a commit may not touch unless explicitly allowlisted for that run
+# (scripts/commit_push.sh --allow <path>). Matched with fnmatch against the
+# repo-relative path; a "**/" prefix also matches at the repo root.
+blast_radius_denylist:
+  - "**/migrations/**"
+  - "**/*.tf"
+  - "**/pom.xml"
+  - ".github/workflows/**"
+  - "**/*.pem"
+  - "**/*secret*"
+  - "**/.env"

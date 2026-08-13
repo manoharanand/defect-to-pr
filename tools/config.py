@@ -34,6 +34,18 @@ REQUIRED_VARS_BY_MODE: dict[str, tuple[str, ...]] = {
     ),
 }
 
+# Paths a commit may not touch unless explicitly allowlisted for that run.
+# Overridable via config/settings.yaml's blast_radius_denylist.
+DEFAULT_BLAST_RADIUS_DENYLIST: tuple[str, ...] = (
+    "**/migrations/**",
+    "**/*.tf",
+    "**/pom.xml",
+    ".github/workflows/**",
+    "**/*.pem",
+    "**/*secret*",
+    "**/.env",
+)
+
 
 class ConfigError(RuntimeError):
     """Raised when configuration is missing or invalid. Message is precise."""
@@ -49,6 +61,7 @@ class Settings:
     max_files_changed: int
     branch_prefix: str
     require_human_approval_before_pr: bool
+    blast_radius_denylist: tuple[str, ...]
 
     jira_base_url: str | None
     jira_email: str | None
@@ -106,6 +119,9 @@ def load(settings_path: Path = SETTINGS_PATH) -> Settings:
         branch_prefix=str(yaml_data.get("branch_prefix", "bugfix")),
         require_human_approval_before_pr=bool(
             yaml_data.get("require_human_approval_before_pr", True)
+        ),
+        blast_radius_denylist=tuple(
+            yaml_data.get("blast_radius_denylist", DEFAULT_BLAST_RADIUS_DENYLIST)
         ),
         jira_base_url=_env_or("JIRA_BASE_URL", None),
         jira_email=_env_or("JIRA_EMAIL", None),

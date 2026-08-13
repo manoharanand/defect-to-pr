@@ -1,12 +1,16 @@
-"""Secret access and redaction.
+"""Secret access, redaction, and scanning.
 
 Every string written to the audit log, a PR body, or any other run artifact
-must pass through redact() first.
+must pass through redact() first. find_matches()/scan_paths() back the
+secret-scanning CLI used by scripts/scan_secrets.sh and the pre-commit hook.
 """
 from __future__ import annotations
 
+import argparse
 import os
 import re
+import sys
+from pathlib import Path
 
 # Env var names that hold secret values. Their literal values are scrubbed
 # from any text passed to redact(), regardless of shape.
@@ -52,3 +56,49 @@ def redact(text: str) -> str:
         redacted = pattern.sub(_REDACTED, redacted)
 
     return redacted
+
+
+def find_matches(text: str) -> list[str]:
+    """Returns a description per token-shaped substring found in text."""
+    findings = []
+    for pattern in _TOKEN_PATTERNS:
+        for m in pattern.finditer(text):
+            findings.append(f"matched {pattern.pattern!r} at offset {m.start()}")
+    return findings
+
+
+def scan_paths(paths: list[Path]) -> dict[str, list[str]]:
+    """Scans files (recursing into directories) for token-shaped strings.
+    Returns {relative_or_given_path: [finding, ...]} for files with hits."""
+    results: dict[str, list[str]] = {}
+    for base in paths:
+        files = [base] if base.is_file() else sorted(p for p in base.rglob("*") if p.is_file())
+        for f in files:
+            try:
+                text = f.read_text(errors="ignore")
+            except OSError:
+                continue
+            matches = find_matches(text)
+            if matches:
+                results[str(f)] = matches
+    return results
+
+
+def _cli() -> int:
+    parser = argparse.ArgumentParser(description="Scan files/directories for secret-shaped strings")
+    parser.add_argument("paths", nargs="+", type=Path)
+    args = parser.parse_args()
+
+    results = scan_paths(args.paths)
+    if results:
+        for path, findings in results.items():
+            print(f"{path}: {len(findings)} secret-shaped match(es)", file=sys.stderr)
+        print("FAIL: secret-shaped strings found", file=sys.stderr)
+        return 1
+
+    print("OK: no secret-shaped strings found", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_cli())

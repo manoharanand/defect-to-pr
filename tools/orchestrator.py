@@ -22,12 +22,15 @@ import json
 import os
 import re
 import subprocess
+import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from tools.config import Settings, load
 from tools.jira_client import get_issue
 from tools.kb_retriever import load_patterns, retrieve
+from tools.lockfile import DefectLock, LockHeldError
 from tools.log_parser import extract_exceptions, parse, top_signatures
 from tools.repo_mapper import load_registry, map_frames_to_repos
 from tools.secrets import redact
@@ -38,19 +41,89 @@ SCRIPTS_DIR = PROJECT_ROOT / "scripts"
 SKILL_REFS_DIR = PROJECT_ROOT / ".claude" / "skills" / "defect-resolver" / "references"
 
 
-
 class OrchestratorError(RuntimeError):
     pass
 
 
-def _audit(run_dir: Path, defect_id: str, event: str, detail: str) -> None:
+def _audit(
+    run_dir: Path,
+    defect_id: str,
+    event: str,
+    detail: str,
+    *,
+    stage: int | None = None,
+    duration_ms: int | None = None,
+    decision: str | None = None,
+    confidence: float | None = None,
+) -> None:
+    """Appends a structured, redacted JSON line to runs/<ID>/audit.log."""
     run_dir.mkdir(parents=True, exist_ok=True)
-    from datetime import datetime, timezone
-
-    ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    line = f"{ts}\t{event}\t{redact(detail)}\n"
+    entry: dict[str, Any] = {
+        "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "event": event,
+        "detail": redact(detail),
+    }
+    if stage is not None:
+        entry["stage"] = stage
+    if duration_ms is not None:
+        entry["duration_ms"] = duration_ms
+    if decision is not None:
+        entry["decision"] = decision
+    if confidence is not None:
+        entry["confidence"] = confidence
     with (run_dir / "audit.log").open("a") as f:
-        f.write(line)
+        f.write(json.dumps(entry) + "\n")
+
+
+def _write_blocked(run_dir: Path, defect_id: str, reason: str, why: str, unblock: str) -> None:
+    """Writes runs/<ID>/BLOCKED.md on a hard stop, explaining what stopped
+    the run and exactly what a human needs to supply to unblock it."""
+    ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    content = f"""# BLOCKED: {defect_id}
+
+**Stopped at:** {reason}
+**When:** {ts}
+
+## Why
+
+{why}
+
+## What a human needs to supply
+
+{unblock}
+"""
+    (run_dir / "BLOCKED.md").write_text(content)
+
+
+def read_summary(run_dir: Path) -> str:
+    """Renders runs/<ID>/audit.log's JSON lines as a human-readable timeline."""
+    audit_path = run_dir / "audit.log"
+    if not audit_path.exists():
+        return f"no audit log found at {audit_path}"
+
+    lines = []
+    for raw_line in audit_path.read_text().splitlines():
+        raw_line = raw_line.strip()
+        if not raw_line:
+            continue
+        try:
+            entry = json.loads(raw_line)
+        except json.JSONDecodeError:
+            lines.append(f"(unparseable audit line: {raw_line})")
+            continue
+        parts = [entry.get("timestamp", "?"), entry.get("event", "?")]
+        if "stage" in entry:
+            parts.append(f"stage={entry['stage']}")
+        if "duration_ms" in entry:
+            parts.append(f"({entry['duration_ms']}ms)")
+        if "decision" in entry:
+            parts.append(f"decision={entry['decision']}")
+        if "confidence" in entry:
+            parts.append(f"confidence={entry['confidence']}")
+        header = " ".join(str(p) for p in parts)
+        detail = entry.get("detail", "")
+        lines.append(f"{header} -- {detail}" if detail else header)
+    return "\n".join(lines)
 
 
 def _write_json(run_dir: Path, name: str, data: Any) -> Path:
@@ -251,35 +324,88 @@ def run_defect(defect_id: str, mode: str = "mock") -> dict[str, Any]:
     run_dir = Path(settings.runs_dir) / defect_id
     run_dir.mkdir(parents=True, exist_ok=True)
 
+    is_rerun = (run_dir / "audit.log").exists()
+
+    try:
+        lock = DefectLock(run_dir).acquire()
+    except LockHeldError as e:
+        raise OrchestratorError(str(e)) from None
+
+    try:
+        return _run_defect_locked(defect_id, mode, settings, run_dir, is_rerun)
+    finally:
+        lock.release()
+
+
+def _run_defect_locked(
+    defect_id: str, mode: str, settings: Settings, run_dir: Path, is_rerun: bool
+) -> dict[str, Any]:
     default_git_provider = "mock" if mode != "live" else os.environ.get("GIT_PROVIDER", "github")
     script_env = {**os.environ}
     script_env.setdefault("WORKSPACE_DIR", settings.workspace_dir)
     script_env.setdefault("RUNS_DIR", settings.runs_dir)
     script_env.setdefault("GIT_PROVIDER", default_git_provider)
 
+    if is_rerun:
+        _audit(
+            run_dir,
+            defect_id,
+            "rerun_detected",
+            "prior run's audit.log exists; clone/branch/PR steps below are idempotent "
+            "and will refresh/reuse existing state rather than duplicate it",
+        )
+
     # Stage 1 -- Ingest
+    t0 = time.monotonic()
     ticket = get_issue(defect_id, settings=settings)
     _write_json(run_dir, "ticket.json", ticket)
-    _audit(run_dir, defect_id, "ingest", f"resolved ticket via tools.jira_client (mode={mode})")
+    _audit(
+        run_dir,
+        defect_id,
+        "ingest",
+        f"resolved ticket via tools.jira_client (mode={mode})",
+        stage=1,
+        duration_ms=round((time.monotonic() - t0) * 1000),
+    )
 
     # Stage 2 -- Guardrail gate
+    t0 = time.monotonic()
     sufficiency = score_ticket(ticket, threshold=settings.sufficiency_threshold)
     _audit(
         run_dir,
         defect_id,
         "guardrail",
         f"sufficiency score={sufficiency['score']} verdict={sufficiency['verdict']}",
+        stage=2,
+        duration_ms=round((time.monotonic() - t0) * 1000),
+        decision=sufficiency["verdict"],
     )
     if sufficiency["verdict"] != "sufficient":
+        missing_list = "\n".join(
+            f"- {m['question_to_ask']}" for m in sufficiency["missing"]
+        )
+        _write_blocked(
+            run_dir,
+            defect_id,
+            reason="Stage 2 guardrail gate (insufficient ticket context)",
+            why=(
+                f"Sufficiency score {sufficiency['score']}/100, verdict "
+                f"'{sufficiency['verdict']}'. The ticket doesn't have enough information "
+                "to safely start root cause analysis without guessing."
+            ),
+            unblock=f"Answer these questions on the ticket, then re-run:\n\n{missing_list}",
+        )
         _audit(
             run_dir,
             defect_id,
             "stopped",
-            "insufficient ticket context; orchestrator halts (no interactive Q&A)",
+            "insufficient ticket context; wrote BLOCKED.md, orchestrator halts "
+            "(no interactive Q&A)",
         )
         return {"defect_id": defect_id, "stopped_at": "guardrail", "sufficiency": sufficiency}
 
     # Stage 3 -- Log correlation
+    t0 = time.monotonic()
     log_path = _find_log_path(ticket, settings)
     events = parse(log_path) if log_path else []
     signatures = top_signatures(events, n=10)
@@ -295,27 +421,44 @@ def run_defect(defect_id: str, mode: str = "mock") -> dict[str, Any]:
         defect_id,
         "log_correlation",
         f"log={log_analysis['log_path']} clusters={len(clusters)}",
+        stage=3,
+        duration_ms=round((time.monotonic() - t0) * 1000),
     )
 
     # Stage 4 -- Grounding
+    t0 = time.monotonic()
     log_excerpt = log_path.read_text() if log_path else ""
     kb_matches = retrieve(log_excerpt, ticket.get("summary", ""), top_k=3)
     _write_json(run_dir, "kb-matches.json", kb_matches)
-    _audit(run_dir, defect_id, "grounding", f"matches={[m['pattern_id'] for m in kb_matches]}")
+    _audit(
+        run_dir,
+        defect_id,
+        "grounding",
+        f"matches={[m['pattern_id'] for m in kb_matches]}",
+        stage=4,
+        duration_ms=round((time.monotonic() - t0) * 1000),
+        decision="grounded" if kb_matches else "ungrounded",
+    )
 
     # Stage 5 -- RCA (deterministic stand-in)
+    t0 = time.monotonic()
     rca = _build_rca(defect_id, ticket, clusters, kb_matches)
     _write_json(run_dir, "rca.json", rca)
-    root_cause_state = "set" if rca["root_cause"] else "null"
+    root_cause_state = "root_cause" if rca["root_cause"] else "hypothesis"
     _audit(
         run_dir,
         defect_id,
         "rca_complete",
-        f"confidence={rca['confidence']} root_cause={root_cause_state}",
+        f"confidence={rca['confidence']} root_cause={'set' if rca['root_cause'] else 'null'}",
+        stage=5,
+        duration_ms=round((time.monotonic() - t0) * 1000),
+        decision=root_cause_state,
+        confidence=rca["confidence"],
     )
 
     # Stage 7 -- Repo preparation (mapping happens before Stage 6 so the
     # remediation plan can cite the resolved repo/file path)
+    t0 = time.monotonic()
     registry = load_registry()
     top_frames = clusters[0].frames if clusters else []
     repo_mapping = map_frames_to_repos(
@@ -327,66 +470,105 @@ def run_defect(defect_id: str, mode: str = "mock") -> dict[str, Any]:
         defect_id,
         "repo_mapping",
         f"repos={[r['repo'] for r in repo_mapping['repos']]}",
+        stage=7,
+        duration_ms=round((time.monotonic() - t0) * 1000),
     )
 
+    if not repo_mapping["repos"]:
+        unmapped_classes = sorted({f.get("cls") for f in repo_mapping["unmapped"] if f.get("cls")})
+        _write_blocked(
+            run_dir,
+            defect_id,
+            reason="Stage 7 repo preparation (no repo mapping above confidence)",
+            why=(
+                "Every stack frame landed in the unmapped bucket -- none matched a "
+                "prefix in config/repo-registry.yaml."
+            ),
+            unblock=(
+                "Specify which repository owns the failing code, or add the correct "
+                "prefix to config/repo-registry.yaml. Unmapped classes seen: "
+                f"{unmapped_classes}"
+            ),
+        )
+        _audit(run_dir, defect_id, "stopped", "no repo mapping above confidence; wrote BLOCKED.md")
+        return {
+            "defect_id": defect_id,
+            "stopped_at": "repo_mapping",
+            "sufficiency": sufficiency,
+            "rca": rca,
+            "repo_mapping": repo_mapping,
+        }
+
     # Stage 6 -- Remediation plan (deterministic stand-in)
+    t0 = time.monotonic()
     remediation = _build_remediation(defect_id, clusters, kb_matches, repo_mapping)
     _write_json(run_dir, "remediation.json", remediation)
-    _audit(run_dir, defect_id, "remediation_proposed", f"items={len(remediation['items'])}")
+    top_confidence = remediation["items"][0]["confidence"] if remediation["items"] else None
+    _audit(
+        run_dir,
+        defect_id,
+        "remediation_proposed",
+        f"items={len(remediation['items'])}",
+        stage=6,
+        duration_ms=round((time.monotonic() - t0) * 1000),
+        confidence=top_confidence,
+    )
 
-    branch_name = None
-    if repo_mapping["repos"]:
-        top_repo = repo_mapping["repos"][0]
-        _run_script(
-            "clone_repo.sh",
-            [
-                "--repo", top_repo["repo"],
-                "--url", top_repo["remote_url"],
-                "--branch", top_repo["default_branch"],
-                "--defect", defect_id,
-            ],
-            script_env,
-        )
-        slug = (
-            _slugify(remediation["items"][0]["title"])
-            if remediation["items"]
-            else defect_id.lower()
-        )
-        branch_result = _run_script(
-            "create_branch.sh",
-            ["--repo", top_repo["repo"], "--defect", defect_id, "--slug", slug],
-            script_env,
-        )
-        branch_name = branch_result.stdout.strip()
+    top_repo = repo_mapping["repos"][0]
+    _run_script(
+        "clone_repo.sh",
+        [
+            "--repo", top_repo["repo"],
+            "--url", top_repo["remote_url"],
+            "--branch", top_repo["default_branch"],
+            "--defect", defect_id,
+        ],
+        script_env,
+    )
+    slug = (
+        _slugify(remediation["items"][0]["title"])
+        if remediation["items"]
+        else defect_id.lower()
+    )
+    branch_result = _run_script(
+        "create_branch.sh",
+        ["--repo", top_repo["repo"], "--defect", defect_id, "--slug", slug],
+        script_env,
+    )
+    branch_name = branch_result.stdout.strip()
 
     # Stages 8/9 skipped -- no LLM in the loop to author or validate a fix.
 
     # Stage 10 -- Pull request (mock/dry-run only unless caller is in live mode)
-    pr_result = {"skipped": True, "reason": "no repo mapped"}
-    if repo_mapping["repos"] and branch_name:
-        top_repo = repo_mapping["repos"][0]
-        body_file = run_dir / "pr-body.md"
-        body_file.write_text(_render_pr_body(defect_id, ticket, rca, remediation))
-        pr_title = (
-            f"[{defect_id}] {remediation['items'][0]['title']}"
-            if remediation["items"]
-            else f"[{defect_id}]"
-        )
-        result = _run_script(
-            "create_pr.sh",
-            [
-                "--repo", top_repo["repo"],
-                "--defect", defect_id,
-                "--head", branch_name,
-                "--base", top_repo["default_branch"],
-                "--title", pr_title,
-                "--body-file", str(body_file),
-            ],
-            script_env,
-        )
-        pr_result = {"skipped": False, "url": result.stdout.strip()}
-
-    _audit(run_dir, defect_id, "pipeline_complete", f"pr={pr_result}")
+    t0 = time.monotonic()
+    body_file = run_dir / "pr-body.md"
+    body_file.write_text(_render_pr_body(defect_id, ticket, rca, remediation))
+    pr_title = (
+        f"[{defect_id}] {remediation['items'][0]['title']}"
+        if remediation["items"]
+        else f"[{defect_id}]"
+    )
+    result = _run_script(
+        "create_pr.sh",
+        [
+            "--repo", top_repo["repo"],
+            "--defect", defect_id,
+            "--head", branch_name,
+            "--base", top_repo["default_branch"],
+            "--title", pr_title,
+            "--body-file", str(body_file),
+        ],
+        script_env,
+    )
+    pr_result = {"skipped": False, "url": result.stdout.strip()}
+    _audit(
+        run_dir,
+        defect_id,
+        "pipeline_complete",
+        f"pr={pr_result}",
+        stage=10,
+        duration_ms=round((time.monotonic() - t0) * 1000),
+    )
 
     return {
         "defect_id": defect_id,
@@ -407,6 +589,7 @@ def _render_pr_body(
     what_changed = "\n".join(
         f"- **{i['file_path']} ({i['symbol']})**: {i['rationale']}" for i in items
     ) or "- (no remediation items -- orchestrator dry run)"
+
     def _format_evidence(e: dict[str, Any]) -> str:
         if e.get("type") == "log_line":
             return f"- log:{e.get('value')}"
@@ -457,7 +640,19 @@ def _cli() -> int:
     parser = argparse.ArgumentParser(description="Deterministic defect-resolver pipeline runner")
     parser.add_argument("--defect", required=True)
     parser.add_argument("--mode", default="mock", choices=["mock", "dry-run", "live"])
+    parser.add_argument(
+        "--summary",
+        action="store_true",
+        help="print a human-readable timeline from an existing run's audit.log instead of running",
+    )
     args = parser.parse_args()
+
+    if args.summary:
+        os.environ.setdefault("RESOLVER_MODE", args.mode)
+        settings = load()
+        run_dir = Path(settings.runs_dir) / args.defect
+        print(read_summary(run_dir))
+        return 0
 
     result = run_defect(args.defect, mode=args.mode)
     print(json.dumps(result, indent=2, default=str))
