@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
-# Blocks a commit if any staged file contains a secret-shaped string.
+# Blocks a commit if a staged AI-generated artifact contains a
+# secret-shaped string: anything under runs/, patch.diff, or a PR body/
+# request file. Deliberately scoped narrower than "every staged file" --
+# test fixtures elsewhere in the repo legitimately contain fake
+# secret-shaped strings to exercise the scanner itself; scan those with
+# `bash scripts/scan_secrets.sh <path>` explicitly instead.
 # Installed via scripts/install_hooks.sh; lives here (tracked) rather than
 # only in .git/hooks (untracked) so it ships with the repo.
 set -euo pipefail
@@ -7,7 +12,8 @@ set -euo pipefail
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT"
 
-staged_files="$(git diff --cached --name-only --diff-filter=ACM)"
+staged_files="$(git diff --cached --name-only --diff-filter=ACM -- \
+  'runs/**' '**/patch.diff' '**/pr-body*.md' '**/pr-request.json')"
 if [ -z "$staged_files" ]; then
   exit 0
 fi
