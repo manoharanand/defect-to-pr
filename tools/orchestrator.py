@@ -318,7 +318,15 @@ def _run_script(name: str, args: list[str], env: dict[str, str]) -> subprocess.C
     return result
 
 
-def run_defect(defect_id: str, mode: str = "mock") -> dict[str, Any]:
+def run_defect(
+    defect_id: str, mode: str = "mock", defect_dry_run: bool = False
+) -> dict[str, Any]:
+    """defect_dry_run: performs every read (Jira, logs, KB) and every local
+    git operation (clone, branch) for real under whatever `mode` implies,
+    but always stubs the PR step -- create_pr.sh runs with GIT_PROVIDER=mock
+    regardless of mode, so it prints the exact request it would send instead
+    of POSTing to GitHub. Use this to preview a `live` run safely before
+    actually promoting."""
     os.environ["RESOLVER_MODE"] = mode
     settings = load()
     run_dir = Path(settings.runs_dir) / defect_id
@@ -332,19 +340,31 @@ def run_defect(defect_id: str, mode: str = "mock") -> dict[str, Any]:
         raise OrchestratorError(str(e)) from None
 
     try:
-        return _run_defect_locked(defect_id, mode, settings, run_dir, is_rerun)
+        return _run_defect_locked(defect_id, mode, settings, run_dir, is_rerun, defect_dry_run)
     finally:
         lock.release()
 
 
 def _run_defect_locked(
-    defect_id: str, mode: str, settings: Settings, run_dir: Path, is_rerun: bool
+    defect_id: str,
+    mode: str,
+    settings: Settings,
+    run_dir: Path,
+    is_rerun: bool,
+    defect_dry_run: bool = False,
 ) -> dict[str, Any]:
-    default_git_provider = "mock" if mode != "live" else os.environ.get("GIT_PROVIDER", "github")
     script_env = {**os.environ}
     script_env.setdefault("WORKSPACE_DIR", settings.workspace_dir)
     script_env.setdefault("RUNS_DIR", settings.runs_dir)
-    script_env.setdefault("GIT_PROVIDER", default_git_provider)
+    if defect_dry_run:
+        # Always stub the PR step, no matter what mode/env says.
+        script_env["GIT_PROVIDER"] = "mock"
+    else:
+        if mode != "live":
+            default_git_provider = "mock"
+        else:
+            default_git_provider = os.environ.get("GIT_PROVIDER", "github")
+        script_env.setdefault("GIT_PROVIDER", default_git_provider)
 
     if is_rerun:
         _audit(
@@ -353,6 +373,15 @@ def _run_defect_locked(
             "rerun_detected",
             "prior run's audit.log exists; clone/branch/PR steps below are idempotent "
             "and will refresh/reuse existing state rather than duplicate it",
+        )
+
+    if defect_dry_run:
+        _audit(
+            run_dir,
+            defect_id,
+            "defect_dry_run",
+            f"mode={mode} but --defect-dry-run set: PR step will be stubbed "
+            "(GIT_PROVIDER forced to mock) regardless of mode",
         )
 
     # Stage 1 -- Ingest
@@ -561,6 +590,9 @@ def _run_defect_locked(
         script_env,
     )
     pr_result = {"skipped": False, "url": result.stdout.strip()}
+    pr_request_path = run_dir / "pr-request.json"
+    if defect_dry_run and pr_request_path.exists():
+        pr_result["stubbed_request"] = json.loads(pr_request_path.read_text())
     _audit(
         run_dir,
         defect_id,
@@ -645,6 +677,15 @@ def _cli() -> int:
         action="store_true",
         help="print a human-readable timeline from an existing run's audit.log instead of running",
     )
+    parser.add_argument(
+        "--defect-dry-run",
+        action="store_true",
+        help=(
+            "perform every read and every local git operation for real under --mode, "
+            "but always stub the PR step and print the exact request instead of "
+            "sending it -- use to preview a live run safely"
+        ),
+    )
     args = parser.parse_args()
 
     if args.summary:
@@ -654,7 +695,7 @@ def _cli() -> int:
         print(read_summary(run_dir))
         return 0
 
-    result = run_defect(args.defect, mode=args.mode)
+    result = run_defect(args.defect, mode=args.mode, defect_dry_run=args.defect_dry_run)
     print(json.dumps(result, indent=2, default=str))
     return 0 if result.get("stopped_at") is None else 1
 
